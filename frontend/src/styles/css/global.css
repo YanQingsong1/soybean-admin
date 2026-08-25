@@ -1,0 +1,137 @@
+@import './reset.css';
+@import './nprogress.css';
+@import './transition.css';
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+/* ============ Apple 风格设计系统 ============ */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-gray: #86868b;
+  --apple-bg: #f5f5f7;
+  --apple-bg-dark: #1d1d1f;
+  --apple-card-dark: rgba(44, 44, 46, 0.7);
+}
+
+/* ============ Aurora 极光光球动画 ============ */
+@keyframes aurora-float-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(8vw, -6vh) scale(1.1); }
+  66% { transform: translate(-5vw, 8vh) scale(0.95); }
+}
+
+@keyframes aurora-float-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-10vw, 7vh) scale(1.05); }
+  66% { transform: translate(6vw, -5vh) scale(0.9); }
+}
+
+@keyframes aurora-float-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5vw, 6vh) scale(1.08); }
+}
+
+/* ============ 入场动画 ============ */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes glass-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 113, 227, 0.08); }
+}
+
+/* ============ Aurora 光球通用类 ============ */
+.aurora-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.aurora-orb--blue {
+  width: 55vw;
+  height: 55vw;
+  top: -10vw;
+  left: -10vw;
+  background: radial-gradient(circle, rgba(162, 210, 255, 0.5) 0%, rgba(162, 210, 255, 0) 70%);
+  animation: aurora-float-1 28s ease-in-out infinite;
+}
+
+.aurora-orb--purple {
+  width: 50vw;
+  height: 50vw;
+  bottom: -10vw;
+  right: -8vw;
+  background: radial-gradient(circle, rgba(200, 180, 255, 0.4) 0%, rgba(200, 180, 255, 0) 70%);
+  animation: aurora-float-2 32s ease-in-out infinite;
+}
+
+.aurora-orb--pink {
+  width: 45vw;
+  height: 45vw;
+  bottom: 20vh;
+  left: 30vw;
+  background: radial-gradient(circle, rgba(255, 200, 220, 0.3) 0%, rgba(255, 200, 220, 0) 70%);
+  animation: aurora-float-3 24s ease-in-out infinite;
+}
+
+/* ============ 工具类 ============ */
+.fade-in-up {
+  animation: fade-in-up 0.6s var(--ease-smooth) both;
+  animation-delay: var(--delay, 0s);
+}
+
+.fade-in {
+  animation: fade-in 0.5s var(--ease-smooth) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ============ 暗色模式极光 ============ */
+html.dark .aurora-orb--blue {
+  background: radial-gradient(circle, rgba(80, 140, 220, 0.45) 0%, rgba(80, 140, 220, 0) 70%);
+}
+
+html.dark .aurora-orb--purple {
+  background: radial-gradient(circle, rgba(140, 100, 220, 0.4) 0%, rgba(140, 100, 220, 0) 70%);
+}
+
+html.dark .aurora-orb--pink {
+  background: radial-gradient(circle, rgba(200, 100, 160, 0.3) 0%, rgba(200, 100, 160, 0) 70%);
+}
+
+/* ============ 可访问性：尊重 prefers-reduced-motion ============ */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb,
+  .fade-in-up,
+  .fade-in {
+    animation: none !important;
+  }
+}
+

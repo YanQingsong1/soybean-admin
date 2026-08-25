@@ -1,0 +1,619 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+model SysTokens {
+  id           String   @id @default(cuid())
+  accessToken  String   @unique @map("access_token")
+  refreshToken String   @unique @map("refresh_token")
+  status       String
+  userId       String   @map("user_id")
+  username     String
+  domain       String
+  loginTime    DateTime @default(now()) @map("login_time")
+  ip           String
+  port         Int?
+  address      String
+  userAgent    String   @map("user_agent")
+  requestId    String   @map("request_id")
+  type         String
+  createdAt    DateTime @default(now()) @map("created_at")
+  createdBy    String   @map("created_by")
+
+  @@map("sys_tokens")
+}
+
+model SysUser {
+  id          String    @id
+  username    String    @unique
+  password    String
+  domain      String
+  // 当前激活的省区编码（用户切换省区时更新此字段，不影响权限分配）
+  province    String    @default("henan") @map("province")
+  built_in    Boolean   @default(false)
+  avatar      String?
+  email       String?
+  phoneNumber String?   @map("phone_number")
+  nickName    String    @map("nick_name")
+  status      Status
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdBy   String    @map("created_by")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  updatedBy   String?   @map("updated_by")
+
+  // 用户分配的省区权限（多对多）
+  userProvinces SysUserProvince[] @relation("SysUserToSysUserProvince")
+
+  @@map("sys_user")
+}
+
+// 用户-省区权限关联表：一个用户可以拥有多个省区的访问权限
+model SysUserProvince {
+  id         Int      @id @default(autoincrement())
+  userId     String   @map("user_id")        // sys_user.id
+  province   String   @map("province")       // 省区编码（对应 sys_province.code，如 henan/shandong）
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // 反向外键关系（Prisma DMMF 要求）
+  user       SysUser  @relation("SysUserToSysUserProvince", fields: [userId], references: [id], onDelete: Cascade, map: "fk_sys_user_province_user_id")
+
+  @@unique([userId, province], name: "sys_user_province_unique")
+  @@index([province])
+  @@map("sys_user_province")
+}
+
+// 省区配置表
+model SysProvince {
+  id          String    @id
+  code        String    @unique // 省区编码，如 henan/shandong
+  name        String    // 省区名称，如 河南省区
+  description String?
+  status      String    @default("ENABLED")
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdBy   String    @map("created_by")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  updatedBy   String?   @map("updated_by")
+
+  @@map("sys_province")
+}
+
+// 省区-中心映射表（替代硬编码的 ['郑州','漯河','新乡','商丘']）
+model SysProvinceCenter {
+  id         Int      @id @default(autoincrement())
+  province   String   // 省区编码，如 henan
+  center     String   // 中心名称，如 郑州
+  centerCode String?  @map("center_code") // 中心编码（可选）
+  sortOrder  Int      @default(0) @map("sort_order")
+  status     String   @default("ENABLED")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([province, center], name: "province_center_unique")
+  @@map("sys_province_center")
+}
+
+model CasbinRule {
+  id    Int     @id @default(autoincrement())
+  ptype String
+  v0    String?
+  v1    String?
+  v2    String?
+  v3    String?
+  v4    String?
+  v5    String?
+
+  @@map("casbin_rule")
+}
+
+model SysDomain {
+  id          String    @id
+  code        String    @unique
+  name        String
+  description String?
+  status      Status
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdBy   String    @map("created_by")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  updatedBy   String?   @map("updated_by")
+
+  @@map("sys_domain")
+}
+
+model SysRole {
+  id          String    @id
+  code        String    @unique
+  name        String
+  description String?
+  pid         String    @default("0")
+  status      Status
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdBy   String    @map("created_by")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  updatedBy   String?   @map("updated_by")
+
+  @@map("sys_role")
+}
+
+model SysUserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  @@id([userId, roleId])
+  @@map("sys_user_role")
+}
+
+model SysEndpoint {
+  id         String    @id
+  path       String
+  method     String
+  action     String
+  resource   String
+  controller String
+  summary    String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  @@map("sys_endpoint")
+}
+
+model SysOrganization {
+  id          String    @id
+  code        String    @unique
+  name        String
+  description String?
+  pid         String    @default("0")
+  status      Status
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdBy   String    @map("created_by")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  updatedBy   String?   @map("updated_by")
+
+  @@map("sys_organization")
+}
+
+model SysLoginLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  username  String
+  domain    String
+  loginTime DateTime @default(now()) @map("login_time")
+  ip        String
+  port      Int?
+  address   String
+  userAgent String   @map("user_agent")
+  requestId String   @map("request_id")
+  type      String
+  createdAt DateTime @default(now()) @map("created_at")
+  createdBy String   @map("created_by")
+
+  @@map("sys_login_log")
+}
+
+model SysOperationLog {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  username    String
+  domain      String
+  moduleName  String   @map("module_name")
+  description String
+  requestId   String   @map("request_id")
+  method      String
+  url         String
+  ip          String
+  userAgent   String?  @map("user_agent")
+  params      Json?    @map("params")
+  body        Json?    @map("body")
+  response    Json?    @map("response")
+  startTime   DateTime @map("start_time")
+  endTime     DateTime @map("end_time")
+  duration    Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("sys_operation_log")
+}
+
+model SysMenu {
+  id         Int       @id @default(autoincrement())
+  menuType   MenuType  @map("menu_type")
+  menuName   String    @map("menu_name") @db.VarChar(64)
+  iconType   Int?      @default(1) @map("icon_type")
+  icon       String?   @map("icon") @db.VarChar(64)
+  routeName  String    @unique @map("route_name") @db.VarChar(64)
+  routePath  String    @map("route_path") @db.VarChar(128)
+  component  String    @map("component") @db.VarChar(64)
+  pathParam  String?   @map("path_param") @db.VarChar(64)
+  status     Status
+  activeMenu String?   @map("active_menu") @db.VarChar(64)
+  hideInMenu Boolean?  @default(false) @map("hide_in_menu")
+  pid        Int       @default(0)
+  order      Int       @map("sequence")
+  i18nKey    String?   @map("i18n_key") @db.VarChar(64)
+  keepAlive  Boolean?  @default(false) @map("keep_alive")
+  constant   Boolean   @default(false)
+  href       String?   @map("href") @db.VarChar(64)
+  multiTab   Boolean?  @default(false) @map("multi_tab")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  createdBy  String    @map("created_by")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+  updatedBy  String?   @map("updated_by")
+
+  @@map("sys_menu")
+}
+
+model SysRoleMenu {
+  roleId String @map("role_id")
+  menuId Int    @map("menu_id")
+  domain String
+
+  @@id([roleId, menuId, domain])
+  @@map("sys_role_menu")
+}
+
+model SysAccessKey {
+  id              String   @id @default(cuid())
+  domain          String
+  AccessKeyID     String   @unique @map("access_key_id")
+  AccessKeySecret String   @unique @map("access_key_secret")
+  status          Status
+  description     String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  createdBy       String   @map("created_by")
+
+  @@map("sys_access_key")
+}
+
+model NewStudentEntry {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique @map("employee_id") @db.VarChar(50)
+  name         String   @db.VarChar(50)
+  gender       String   @db.VarChar(10)
+  entryDate    DateTime @map("entry_date")
+  status       String   @default("active") @map("status") @db.VarChar(20)
+  center       String   @map("center") @db.VarChar(100)
+  province     String   @default("henan") @map("province") @db.VarChar(50)
+  selectionTag String?  @map("selection_tag") @db.VarChar(50)
+  position     String?  @map("position") @db.VarChar(100)  // 新增
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("new_student_entry")
+}
+
+model ResignedStudent {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique @map("employee_id") @db.VarChar(50)
+  name         String   @db.VarChar(50)
+  gender       String   @db.VarChar(10)
+  entryDate    DateTime @map("entry_date") @db.Timestamp(6)
+  center       String   @map("center") @db.VarChar(100)
+  province     String   @default("henan") @map("province") @db.VarChar(50)
+  leaveDate    DateTime @map("leave_date") @db.Timestamp(6)
+  leaveReason  String?  @map("leave_reason") @db.VarChar(500)
+  selectionTag String?  @map("selection_tag") @db.VarChar(50)
+  position     String?   @map("position") @db.VarChar(100)  // 新增
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("resigned_student")
+}
+
+model Promotion {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique @map("employee_id") @db.VarChar(50)
+  name         String   @db.VarChar(50)
+  gender       String   @db.VarChar(10)
+  transferDate DateTime @map("transfer_date") @db.Timestamp(6)
+  transferType String   @map("transfer_type") @db.VarChar(50)
+  preCenter    String   @map("pre_center") @db.VarChar(100)
+  preLevel     String   @map("pre_level") @db.VarChar(50)
+  prePosition  String   @map("pre_position") @db.VarChar(100)
+  postCenter   String   @map("post_center") @db.VarChar(100)
+  postLevel    String   @map("post_level") @db.VarChar(50)
+  postPosition String   @map("post_position") @db.VarChar(100)
+  province     String   @default("henan") @map("province") @db.VarChar(50)
+  status       String   @db.VarChar(20)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("promotion")
+}
+
+model ActiveStudent {
+  id               Int       @id @default(autoincrement())
+  employeeId       String    @unique @map("employee_id") @db.VarChar(50)
+  name             String    @db.VarChar(50)
+  gender           String    @db.VarChar(10)
+  entryDate        DateTime  @map("entry_date") @db.Timestamp(6)
+  center           String    @map("center") @db.VarChar(100)
+  province         String    @default("henan") @map("province") @db.VarChar(50)
+  selectionTag     String?   @map("selection_tag") @db.VarChar(50)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  position        String?   @map("position") @db.VarChar(100)  // 原 employeeType 改为此
+  latestRecordDate DateTime? @map("latest_record_date") @db.Timestamp(6)
+
+  @@map("active_student")
+}
+
+model ActiveStudentCount {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  province  String   @default("henan") @db.VarChar(50)
+  center    String   @db.VarChar(100) // 中心名，"全部" 表示省区汇总
+  count     Int      @default(0)
+  createdAt DateTime? @default(now()) @map("created_at")
+
+  @@unique([date, province, center], name: "active_student_count_unique")
+  @@map("active_student_count")
+}
+enum Status {
+  ENABLED
+  DISABLED
+  BANNED
+}
+
+enum MenuType {
+  directory
+  menu
+}
+
+model DashboardTarget {
+  id                Int      @id @default(autoincrement())
+  viewType          String   @map("view_type")
+  periodKey         String   @map("period_key")
+  center            String
+  province          String   @default("henan") @db.VarChar(50)
+  entryTarget       Int      @map("entry_target")
+  retentionTarget   Float    @map("retention_target")
+  appointmentTarget Float    @map("appointment_target")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  @@unique([viewType, periodKey, center, province], name: "dashboard_target_unique")
+  @@map("dashboard_target")
+}
+
+model SelectionDate {
+  id            Int      @id @default(autoincrement())
+  selectionDate DateTime @map("selection_date")
+  updatedAt     DateTime @default(now()) @map("updated_at")
+  @@map("selection_date")
+}
+
+model Employee {
+  id            Int      @id @default(autoincrement())
+  employeeId    String   @unique @map("employee_id") @db.VarChar(50)
+  name          String   @db.VarChar(50)
+  gender        String   @db.VarChar(10)
+  entryDate     DateTime @map("entry_date")
+  center        String   @map("center") @db.VarChar(100)
+  province      String   @default("henan") @map("province") @db.VarChar(50)
+  selectionTag  String?  @map("selection_tag") @db.VarChar(50)
+  jobLevel      String   @map("job_level") @db.VarChar(50)
+  position      String   @map("position") @db.VarChar(100)
+  educationTag  String?  @map("education_tag") @db.VarChar(50)   // 新增：学历标签
+  firstLine     String?  @map("first_line") @db.VarChar(100)     // 新增：一级条线
+  elimination   String?  @map("elimination") @db.VarChar(50)     // 新增：育汰
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("employee")
+}
+
+model IndicatorSetting {
+  id        Int      @id @default(autoincrement())
+  key       String
+  period    String
+  center    String?
+  province  String   @default("henan") @db.VarChar(50)
+  target    Float
+  basic     Float
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([key, period, center, province], name: "indicator_setting_unique")
+  @@map("indicator_setting")
+}
+
+model KnowledgeChunk {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.Text
+  /// 向量字段，维度需与嵌入模型匹配（如火山引擎 doubao-embedding 为 1536）
+  embedding Unsupported("vector(1024)")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("knowledge_chunks")
+}
+
+enum TrainingStatus {
+  TRAINING     @map("培养中")
+  PENDING      @map("待培养")
+  ABANDONED    @map("放弃培养")
+}
+
+model TalentTraining {
+  id                Int            @id @default(autoincrement())
+  employeeId        String         @unique
+  name              String
+  gender            String
+  entryDate         DateTime
+  center            String
+  province          String         @default("henan") @db.VarChar(50)
+  position          String
+  educationTag      String?
+  firstLine         String?
+  trainingStatus    TrainingStatus?
+  trainingDirection String?
+  trainingStartTime DateTime       @default(now())
+  remarks           String?
+  tabCategory       String         // "非操作主管"、"操作主管"、"新锐生"
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@map("talent_training")
+}
+
+model TalentAppointment {
+  id                Int      @id @default(autoincrement())
+  employeeId        String   @unique
+  name              String
+  gender            String
+  entryDate         DateTime
+  center            String
+  province          String   @default("henan") @db.VarChar(50)
+  position          String
+  educationTag      String?
+  firstLine         String?
+  selectionTag      String?
+  appointmentTime   DateTime?
+  appointedPosition String?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("talent_appointment")
+}
+
+model TalentElimination {
+  id                  Int      @id @default(autoincrement())
+  employeeId          String   @unique
+  name                String
+  gender              String
+  entryDate           DateTime
+  center              String
+  province            String   @default("henan") @db.VarChar(50)
+  position            String
+  educationTag        String?
+  firstLine           String?
+  eliminationProgress String?
+  expectedDate        DateTime?
+  tabCategory         String   // "主管"、"组长"、"四化人才"
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("talent_elimination")
+}
+
+model TalentReview {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique
+  name         String
+  gender       String
+  entryDate    DateTime
+  center       String
+  province     String   @default("henan") @db.VarChar(50)
+  position     String
+  jobLevel     String?  // 职级
+  educationTag String?
+  selectionTag String?
+  firstLine    String?
+  performance  String?  // 绩效
+  reviewStatus String?  // 评估：推荐选拔、通过选拔、在职提升、考察中、汰换中
+  expectedDate DateTime? // 预计时间
+  remarks      String?  // 备注&进度
+  tabCategory  String   // "主管"、"组长"、"四化人才"
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("talent_review")
+}
+
+model ProgressBoard {
+  id        Int      @id @default(autoincrement())
+  module    String   // 模块标识，如 'supervisor_ug'
+  period    String   // 时间段，如 '2025-Q3'
+  center    String?  // 中心名称，省区为 null
+  province  String   @default("henan") @db.VarChar(50)
+  progress  String?  // 进度描述（手动输入，后续AI处理）
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([module, period, center, province], name: "progress_board_unique")
+  @@map("progress_board")
+}
+
+model TalentEliminationPool {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique
+  name         String
+  gender       String
+  entryDate    DateTime
+  center       String
+  province     String   @default("henan") @db.VarChar(50)
+  position     String
+  educationTag String?
+  firstLine    String?
+  isEliminated Boolean  @default(false) @map("is_eliminated")
+  tabCategory  String   // "主管"、"组长"、"四化人才"
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("talent_elimination_pool")
+}
+
+model ExportHistory {
+  id              Int       @id @default(autoincrement())
+  userId          String    @map("user_id")
+  conversationId  String?   @map("conversation_id")
+  queryText       String    @map("query_text")
+  sqlText         String?   @map("sql_text")
+  columns         Json?
+  conditions      Json?
+  resultSummary   Json?     @map("result_summary")
+  excelFileName   String?   @map("excel_file_name")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  @@map("export_history")
+}
+
+model AiChatConversation {
+  id          String   @id
+  userId      String?  @map("user_id")
+  title       String
+  modelType   String   @map("model_type")
+  messageCount Int     @default(0) @map("message_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  messages    AiChatMessage[]
+
+  @@map("ai_chat_conversation")
+}
+
+model AiChatMessage {
+  id              String   @id @default(cuid())
+  conversationId  String   @map("conversation_id")
+  role            String
+  content         String?
+  toolName        String?  @map("tool_name")
+  toolArgs        Json?    @map("tool_args")
+  toolResult      Json?    @map("tool_result")
+  toolError       String?  @map("tool_error")
+  thinking        String?
+  seq             Int
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  conversation    AiChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, seq])
+  @@map("ai_chat_message")
+}
+
+model QueryTemplate {
+  id             Int      @id @default(autoincrement())
+  userId         String   @map("user_id")
+  name           String
+  description    String?
+  fields         Json     @map("fields")
+  baseConditions Json?    @map("base_conditions")
+  tableName      String?  @map("table_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("query_template")
+}
