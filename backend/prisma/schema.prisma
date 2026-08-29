@@ -343,6 +343,42 @@ model ActiveStudent {
   @@map("active_student")
 }
 
+model DevelopmentProfile {
+  id                Int       @id @default(autoincrement())
+  employeeId        String    @unique @map("employee_id") @db.VarChar(50)
+  name              String    @db.VarChar(50)
+  age               Int?      @map("age")
+  gender            String    @db.VarChar(10)
+  educationTag      String?   @map("education_tag") @db.VarChar(50)
+  major             String?   @map("major") @db.VarChar(100)
+  entryDate         DateTime  @map("entry_date") @db.Timestamp(6)
+  center            String    @map("center") @db.VarChar(100)
+  province          String    @default("henan") @map("province") @db.VarChar(50)
+  selectionTag      String?   @map("selection_tag") @db.VarChar(50)
+  position          String?   @map("position") @db.VarChar(100)
+  latestRecordDate  DateTime? @map("latest_record_date") @db.Timestamp(6)
+  trainingDirection String?   @map("training_direction") @db.VarChar(100)
+  extraInfo         Json?    @map("extra_info")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("development_profile")
+}
+
+model DevelopmentProfileNode {
+  id        Int      @id @default(autoincrement())
+  profileId Int      @map("profile_id")
+  nodeType  String   @map("node_type") @db.VarChar(50)
+  title     String   @map("title") @db.VarChar(100)
+  sortOrder Int      @default(0) @map("sort_order")
+  nodeData  Json?    @map("node_data")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@index([profileId])
+  @@map("development_profile_node")
+}
+
 model ActiveStudentCount {
   id        Int      @id @default(autoincrement())
   date      DateTime
@@ -391,6 +427,7 @@ model Employee {
   id            Int      @id @default(autoincrement())
   employeeId    String   @unique @map("employee_id") @db.VarChar(50)
   name          String   @db.VarChar(50)
+  age           Int?     @map("age")                            // 新增：年龄
   gender        String   @db.VarChar(10)
   entryDate     DateTime @map("entry_date")
   center        String   @map("center") @db.VarChar(100)
@@ -398,9 +435,10 @@ model Employee {
   selectionTag  String?  @map("selection_tag") @db.VarChar(50)
   jobLevel      String   @map("job_level") @db.VarChar(50)
   position      String   @map("position") @db.VarChar(100)
-  educationTag  String?  @map("education_tag") @db.VarChar(50)   // 新增：学历标签
-  firstLine     String?  @map("first_line") @db.VarChar(100)     // 新增：一级条线
-  elimination   String?  @map("elimination") @db.VarChar(50)     // 新增：育汰
+  educationTag  String?  @map("education_tag") @db.VarChar(50)   // 学历标签
+  major         String?  @map("major") @db.VarChar(100)         // 新增：最高学历专业
+  firstLine     String?  @map("first_line") @db.VarChar(100)     // 一级条线
+  elimination   String?  @map("elimination") @db.VarChar(50)     // 育汰
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
@@ -616,4 +654,128 @@ model QueryTemplate {
   createdAt      DateTime @default(now()) @map("created_at")
 
   @@map("query_template")
+}
+
+// ============ 考试系统 ============
+// 题库（仅客观题，交卷自动判分）
+// type: mcq 单选 / multi 多选 / truefalse 判断 / fill 填空 / matching 匹配
+// options: mcq/multi -> [{id,text}]; matching -> [{left,right}]; truefalse/fill -> []
+// answer: mcq/multi -> [optId]; truefalse -> 'true'|'false'; fill -> ['答案1',...]; matching -> ['A-1',...]
+model Question {
+  id         Int      @id @default(autoincrement())
+  type       String   @db.VarChar(20)
+  content    String   @db.Text
+  options    Json?
+  answer     Json
+  difficulty String?  @db.VarChar(20) // easy/medium/hard
+  category   String?  @db.VarChar(100)
+  score      Float    @default(1) // 默认分值，组卷时可覆盖
+  analysis   String?  @db.Text
+  creatorId  String?  @map("creator_id") @db.VarChar(50)
+  province   String   @default("henan") @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  paperQuestions TestPaperQuestion[]
+  examAnswers    ExamAnswer[]
+
+  @@map("question")
+}
+
+// 试卷
+// status: draft 草稿 / published 已发布
+model TestPaper {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(200)
+  description String?  @db.Text
+  totalScore  Float    @default(0) @map("total_score")
+  duration    Int      @default(60) // 考试时长(分钟)
+  passScore   Float    @default(60) @map("pass_score") // 及格分
+  status      String   @default("draft") @db.VarChar(20)
+  creatorId   String?  @map("creator_id") @db.VarChar(50)
+  province    String   @default("henan") @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  questions     TestPaperQuestion[]
+  records       ExamRecord[]
+  distributions ExamDistribution[]
+
+  @@map("test_paper")
+}
+
+// 考试下发批次(开放链接, 多人可用)
+// token 可复用: 标识"哪份试卷 + 建哪种节点", 学员凭此 token 自助验证身份后生成各自的 ExamRecord
+model ExamDistribution {
+  id          Int      @id @default(autoincrement())
+  token       String   @db.VarChar(64) // 可复用的下发 token
+  testPaperId Int      @map("test_paper_id")
+  nodeType    String   @map("node_type") @db.VarChar(50) // rotation_exam / fixation_exam
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  testPaper TestPaper @relation(fields: [testPaperId], references: [id])
+
+  @@index([token])
+  @@map("exam_distribution")
+}
+
+// 试卷-题目关联
+model TestPaperQuestion {
+  id          Int    @id @default(autoincrement())
+  testPaperId Int    @map("test_paper_id")
+  questionId  Int    @map("question_id")
+  sortOrder   Int    @default(0) @map("sort_order")
+  score       Float  @default(1) // 该题在本卷分值
+
+  testPaper TestPaper @relation(fields: [testPaperId], references: [id], onDelete: Cascade)
+  question  Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([testPaperId])
+  @@index([questionId])
+  @@map("test_paper_question")
+}
+
+// 考试记录 ★ 与 development_profile_node 绑定核心
+// status: in_progress 考试中 / submitted 已交卷(已自动判分)
+model ExamRecord {
+  id            Int       @id @default(autoincrement())
+  testPaperId   Int       @map("test_paper_id")
+  studentUserId String    @map("student_user_id") @db.VarChar(50)
+  studentName   String    @map("student_name") @db.VarChar(50)
+  profileNodeId Int?      @map("profile_node_id") // 绑定 development_profile_node.id
+  nodeType      String?  @map("node_type") @db.VarChar(50) // 下发批次带入的节点类型(rotation_exam/fixation_exam)
+  profileId     Int?      @map("profile_id") // 验证身份后绑定的 development_profile.id
+  token         String    @db.VarChar(64) // 一次性考试 token
+  status        String    @default("in_progress") @db.VarChar(20)
+  score         Float     @default(0)
+  startedAt     DateTime  @default(now()) @map("started_at") @db.Timestamp(6)
+  submittedAt   DateTime? @map("submitted_at") @db.Timestamp(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  testPaper TestPaper   @relation(fields: [testPaperId], references: [id])
+  answers   ExamAnswer[]
+
+  @@index([testPaperId])
+  @@index([studentUserId])
+  @@index([profileNodeId])
+  @@index([profileId])
+  @@index([token])
+  @@map("exam_record")
+}
+
+// 答题明细
+model ExamAnswer {
+  id           Int     @id @default(autoincrement())
+  examRecordId Int     @map("exam_record_id")
+  questionId   Int     @map("question_id")
+  answer       Json? // 学员作答
+  isCorrect    Boolean @default(false) @map("is_correct")
+  score        Float   @default(0)
+
+  examRecord ExamRecord @relation(fields: [examRecordId], references: [id], onDelete: Cascade)
+  question   Question   @relation(fields: [questionId], references: [id])
+
+  @@index([examRecordId])
+  @@map("exam_answer")
 }

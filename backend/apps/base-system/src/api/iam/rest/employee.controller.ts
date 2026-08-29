@@ -215,14 +215,19 @@ export class EmployeeController {
       rows.push({
         employeeId: (cleanedRow['工号'] || '').toString().trim(),
         name: (cleanedRow['姓名'] || '').toString().trim(),
+        age:
+          cleanedRow['年龄'] === undefined || cleanedRow['年龄'] === ''
+            ? null
+            : Number(cleanedRow['年龄']),
         gender: (cleanedRow['性别'] || '').toString().trim(),
         entryDate: parseDate(cleanedRow['入职日期']),
         center: (cleanedRow['七级单位'] || '').toString().trim(),
         selectionTag: null,
         jobLevel: (cleanedRow['职级'] || '').toString().trim(),
         position: (cleanedRow['岗位名称'] || '').toString().trim(),
-        educationTag: (cleanedRow['学历标签'] || '').toString().trim() || null, // 新增
-        firstLine: (cleanedRow['一级条线'] || '').toString().trim() || null, // 新增
+        educationTag: (cleanedRow['学历标签'] || '').toString().trim() || null,
+        major: (cleanedRow['最高学历专业'] || '').toString().trim() || null,
+        firstLine: (cleanedRow['一级条线'] || '').toString().trim() || null,
         elimination: null, // 暂无对应列
       });
     }

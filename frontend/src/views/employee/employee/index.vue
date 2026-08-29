@@ -10,6 +10,7 @@ import {
   NForm,
   NFormItem,
   NInput,
+  NInputNumber,
   NSelect,
   NDatePicker,
   NSpace,
@@ -102,6 +103,7 @@ const selectionTagStartDate = ref<number | null>(null);
 const formData = ref<Api.Employee.CreateParams & { id?: number }>({
   employeeId: '',
   name: '',
+  age: undefined,
   gender: 'male',
   entryDate: '',
   center: '',
@@ -109,6 +111,7 @@ const formData = ref<Api.Employee.CreateParams & { id?: number }>({
   jobLevel: '',
   position: '',
   educationTag: '',
+  major: '',
   firstLine: '',
   elimination: '',
 });
@@ -119,6 +122,7 @@ function openCreateModal() {
   formData.value = {
     employeeId: '',
     name: '',
+    age: undefined,
     gender: 'male',
     entryDate: '',
     center: '',
@@ -126,6 +130,7 @@ function openCreateModal() {
     jobLevel: '',
     position: '',
     educationTag: '',
+    major: '',
     firstLine: '',
     elimination: '',
   };
@@ -138,6 +143,7 @@ function openEditModal(row: Api.Employee.Entry) {
     id: row.id,
     employeeId: row.employeeId,
     name: row.name,
+    age: row.age ?? undefined,
     gender: row.gender,
     entryDate: row.entryDate?.slice(0, 10),
     center: row.center,
@@ -145,6 +151,7 @@ function openEditModal(row: Api.Employee.Entry) {
     jobLevel: row.jobLevel,
     position: row.position,
     educationTag: row.educationTag || '',
+    major: row.major || '',
     firstLine: row.firstLine || '',
     elimination: row.elimination || '',
   };
@@ -156,6 +163,7 @@ async function handleSubmit() {
   if (isEdit.value) {
     await updateEmployee(formData.value.id!, {
       name: formData.value.name,
+      age: formData.value.age,
       gender: formData.value.gender,
       entryDate: formData.value.entryDate,
       center: formData.value.center,
@@ -163,6 +171,7 @@ async function handleSubmit() {
       jobLevel: formData.value.jobLevel,
       position: formData.value.position,
       educationTag: formData.value.educationTag,
+      major: formData.value.major,
       firstLine: formData.value.firstLine,
       elimination: formData.value.elimination,
     });
@@ -302,6 +311,12 @@ const columns: DataTableColumns<Api.Employee.Entry> = [
   { title: '工号', key: 'employeeId', width: 120 },
   { title: '姓名', key: 'name', width: 100 },
   {
+    title: '年龄',
+    key: 'age',
+    width: 80,
+    render: (row) => (row.age !== null && row.age !== undefined ? row.age : '-'),
+  },
+  {
     title: '性别',
     key: 'gender',
     width: 80,
@@ -328,6 +343,12 @@ const columns: DataTableColumns<Api.Employee.Entry> = [
     key: 'educationTag',
     width: 100,
     render: (row) => row.educationTag || '-',
+  },
+  {
+    title: '专业',
+    key: 'major',
+    width: 150,
+    render: (row) => row.major || '-',
   },
   {
     title: '一级条线',
@@ -428,6 +449,15 @@ const columns: DataTableColumns<Api.Employee.Entry> = [
         <NFormItem label="姓名" path="name">
           <NInput v-model:value="formData.name" />
         </NFormItem>
+        <NFormItem label="年龄" path="age">
+          <NInputNumber
+            v-model:value="formData.age"
+            :min="0"
+            :max="200"
+            placeholder="选填"
+            style="width: 100%;"
+          />
+        </NFormItem>
         <NFormItem label="性别" path="gender">
           <NSelect v-model:value="formData.gender" :options="genderOptions" />
         </NFormItem>
@@ -448,6 +478,9 @@ const columns: DataTableColumns<Api.Employee.Entry> = [
         </NFormItem>
         <NFormItem label="学历标签" path="educationTag">
           <NInput v-model:value="formData.educationTag" placeholder="选填" />
+        </NFormItem>
+        <NFormItem label="专业" path="major">
+          <NInput v-model:value="formData.major" placeholder="选填" />
         </NFormItem>
         <NFormItem label="一级条线" path="firstLine">
           <NInput v-model:value="formData.firstLine" placeholder="选填" />

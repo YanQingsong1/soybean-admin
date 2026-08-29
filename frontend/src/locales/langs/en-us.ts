@@ -182,9 +182,17 @@ const local: App.I18n.Schema = {
     "employee_talent-appointment": 'Appointment',
     "employee_talent-workbench": 'Workbench',
     employee_wps: 'WPS',
+    "development-profile-collect": 'Info Collection',
     manage_province: 'Province Config',
     'employee_progress-board': 'Progress Board',
-    'employee_talent-review': 'Talent Review'
+    'employee_talent-review': 'Talent Review',
+    exam: 'Exam',
+    exam_distribute: 'Exam Distribution',
+    exam_room: 'Online Exam',
+    assessment: 'Assessment',
+    assessment_question: 'Question Bank',
+    'assessment_test-paper': 'Test Papers',
+    'assessment_exam-records': 'Exam Records'
   },
   page: {
     login: {

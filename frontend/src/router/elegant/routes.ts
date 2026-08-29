@@ -58,6 +58,57 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
+    name: 'assessment',
+    path: '/assessment',
+    component: 'layout.base',
+    meta: {
+      title: 'assessment',
+      i18nKey: 'route.assessment',
+      icon: 'mdi:file-document-edit-outline',
+      order: 6
+    },
+    children: [
+      {
+        name: 'assessment_exam-records',
+        path: '/assessment/exam-records',
+        component: 'view.assessment_exam-records',
+        meta: {
+          title: 'assessment_exam-records',
+          i18nKey: 'route.assessment_exam-records'
+        }
+      },
+      {
+        name: 'assessment_question',
+        path: '/assessment/question',
+        component: 'view.assessment_question',
+        meta: {
+          title: 'assessment_question',
+          i18nKey: 'route.assessment_question'
+        }
+      },
+      {
+        name: 'assessment_test-paper',
+        path: '/assessment/test-paper',
+        component: 'view.assessment_test-paper',
+        meta: {
+          title: 'assessment_test-paper',
+          i18nKey: 'route.assessment_test-paper'
+        }
+      }
+    ]
+  },
+  {
+    name: 'development-profile-collect',
+    path: '/development-profile-collect',
+    component: 'layout.base$view.development-profile-collect',
+    meta: {
+      title: 'development-profile-collect',
+      i18nKey: 'route.development-profile-collect',
+      constant: true,
+      hideInMenu: true
+    }
+  },
+  {
     name: 'employee',
     path: '/employee',
     component: 'layout.base',
@@ -127,6 +178,39 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'employee_wps',
           i18nKey: 'route.employee_wps'
+        }
+      }
+    ]
+  },
+  {
+    name: 'exam',
+    path: '/exam',
+    component: 'layout.base',
+    meta: {
+      title: 'exam',
+      i18nKey: 'route.exam'
+    },
+    children: [
+      {
+        name: 'exam_distribute',
+        path: '/exam/distribute',
+        component: 'view.exam_distribute',
+        meta: {
+          title: 'exam_distribute',
+          i18nKey: 'route.exam_distribute',
+          constant: true,
+          hideInMenu: true
+        }
+      },
+      {
+        name: 'exam_room',
+        path: '/exam/room',
+        component: 'view.exam_room',
+        meta: {
+          title: 'exam_room',
+          i18nKey: 'route.exam_room',
+          constant: true,
+          hideInMenu: true
         }
       }
     ]
@@ -286,6 +370,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'student_dashboard',
           i18nKey: 'route.student_dashboard'
+        }
+      },
+      {
+        name: 'student_development-profile',
+        path: '/student/development-profile',
+        component: 'view.student_development-profile',
+        meta: {
+          title: 'student_development-profile',
+          i18nKey: 'route.student_development-profile'
         }
       },
       {

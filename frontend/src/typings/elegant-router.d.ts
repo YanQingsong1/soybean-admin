@@ -22,6 +22,11 @@ declare module "@elegant-router/types" {
     "500": "/500";
     "access-key": "/access-key";
     "ai-assistant": "/ai-assistant";
+    "assessment": "/assessment";
+    "assessment_exam-records": "/assessment/exam-records";
+    "assessment_question": "/assessment/question";
+    "assessment_test-paper": "/assessment/test-paper";
+    "development-profile-collect": "/development-profile-collect";
     "employee": "/employee";
     "employee_dashboard": "/employee/dashboard";
     "employee_employee": "/employee/employee";
@@ -30,6 +35,9 @@ declare module "@elegant-router/types" {
     "employee_talent-review": "/employee/talent-review";
     "employee_talent-workbench": "/employee/talent-workbench";
     "employee_wps": "/employee/wps";
+    "exam": "/exam";
+    "exam_distribute": "/exam/distribute";
+    "exam_room": "/exam/room";
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
     "knowledge": "/knowledge";
@@ -46,6 +54,7 @@ declare module "@elegant-router/types" {
     "student": "/student";
     "student_active-student": "/student/active-student";
     "student_dashboard": "/student/dashboard";
+    "student_development-profile": "/student/development-profile";
     "student_new-student-entry": "/student/new-student-entry";
     "student_promotion": "/student/promotion";
     "student_resigned-student": "/student/resigned-student";
@@ -85,7 +94,10 @@ declare module "@elegant-router/types" {
     | "500"
     | "access-key"
     | "ai-assistant"
+    | "assessment"
+    | "development-profile-collect"
     | "employee"
+    | "exam"
     | "home"
     | "iframe-page"
     | "knowledge"
@@ -116,6 +128,10 @@ declare module "@elegant-router/types" {
     | "login"
     | "access-key"
     | "ai-assistant"
+    | "assessment_exam-records"
+    | "assessment_question"
+    | "assessment_test-paper"
+    | "development-profile-collect"
     | "employee_dashboard"
     | "employee_employee"
     | "employee_progress-board"
@@ -123,6 +139,8 @@ declare module "@elegant-router/types" {
     | "employee_talent-review"
     | "employee_talent-workbench"
     | "employee_wps"
+    | "exam_distribute"
+    | "exam_room"
     | "home"
     | "knowledge"
     | "log_login"
@@ -134,6 +152,7 @@ declare module "@elegant-router/types" {
     | "manage_user"
     | "student_active-student"
     | "student_dashboard"
+    | "student_development-profile"
     | "student_new-student-entry"
     | "student_promotion"
     | "student_resigned-student"

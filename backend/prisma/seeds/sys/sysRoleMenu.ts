@@ -69,6 +69,27 @@ export const initSysRoleMenu = async () => {
       menuId: 72,
       domain: 'built-in',
     },
+    // 考试系统授权(超管)
+    {
+      roleId: '1',
+      menuId: 80,
+      domain: 'built-in',
+    },
+    {
+      roleId: '1',
+      menuId: 81,
+      domain: 'built-in',
+    },
+    {
+      roleId: '1',
+      menuId: 82,
+      domain: 'built-in',
+    },
+    {
+      roleId: '1',
+      menuId: 83,
+      domain: 'built-in',
+    },
   ];
 
   return prisma.sysRoleMenu.createMany({ data });

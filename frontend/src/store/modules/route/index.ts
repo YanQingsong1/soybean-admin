@@ -154,13 +154,29 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
     const staticRoute = createStaticRoutes();
 
+    /** 将公开页路由的 component 从 layout.base 替换为 layout.blank (与 routes/index 的 fixPublicPageLayout 保持一致) */
+    function fixBackendRoutes(routes: ElegantConstRoute[]): ElegantConstRoute[] {
+      const PUBLIC_PAGES = ['development-profile-collect', 'exam_distribute', 'exam_room'];
+      return routes.map(r => {
+        const comp = String(r.component ?? '');
+        const needFix = PUBLIC_PAGES.includes(r.name as string) && (comp.startsWith('layout.base$') || comp.startsWith('layout.base&'));
+        if (needFix) {
+          return { ...r, component: comp.replace(/^layout\.base[\$&]/, 'layout.blank$') };
+        }
+        return r;
+      });
+    }
+
     if (authRouteMode.value === 'static') {
       addConstantRoutes(staticRoute.constantRoutes);
     } else {
       const { data, error } = await fetchGetConstantRoutes();
 
       if (!error) {
-        addConstantRoutes(data);
+        // 合并本地 static constant routes 与后端返回的 constant routes：
+        // 本地 constant 优先级低（后端同名覆盖），但本地独有的纯前端公开页（如 development-profile-collect）仍会被注册
+        // 对后端返回的路由也做 layout 修正, 避免公开页显示侧边栏菜单
+        addConstantRoutes([...staticRoute.constantRoutes, ...fixBackendRoutes(data as ElegantConstRoute[])]);
       } else {
         // if fetch constant routes failed, use static constant routes
         addConstantRoutes(staticRoute.constantRoutes);

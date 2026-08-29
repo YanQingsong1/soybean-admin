@@ -4,6 +4,7 @@ declare namespace Api {
       id: number;
       employeeId: string;
       name: string;
+      age: number | null;
       gender: string;
       entryDate: string;
       center: string;
@@ -11,6 +12,7 @@ declare namespace Api {
       jobLevel: string;
       position: string;
       educationTag: string | null;
+      major: string | null;
       firstLine: string | null;
       elimination: string | null;
     }
@@ -39,6 +41,7 @@ declare namespace Api {
     interface CreateParams {
       employeeId: string;
       name: string;
+      age?: number;
       gender: string;
       entryDate: string;
       center: string;
@@ -46,6 +49,7 @@ declare namespace Api {
       jobLevel: string;
       position: string;
       educationTag?: string;
+      major?: string;
       firstLine?: string;
       elimination?: string;
     }

@@ -51,9 +51,19 @@ export class ImportEmployeeHandler
         continue;
       }
 
+      // 年龄：允许为空，校验为非负整数
+      let age: number | null = null;
+      if (row.age !== null && row.age !== undefined && !isNaN(Number(row.age))) {
+        const parsed = Number(row.age);
+        if (Number.isInteger(parsed) && parsed >= 0 && parsed < 200) {
+          age = parsed;
+        }
+      }
+
       validRows.push({
         employeeId: row.employeeId,
         name: row.name,
+        age,
         gender: row.gender,
         entryDate,
         center: row.center,
@@ -61,6 +71,7 @@ export class ImportEmployeeHandler
         jobLevel: row.jobLevel,
         position: row.position,
         educationTag: row.educationTag || null,
+        major: row.major || null,
         firstLine: row.firstLine || null,
         elimination: row.elimination || null,
       });
@@ -89,13 +100,14 @@ export class ImportEmployeeHandler
           const parameters: any[] = [];
 
           batch.forEach((row, batchIdx) => {
-            const base = batchIdx * 14;
+            const base = batchIdx * 16;
             values.push(
-              `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13}, $${base + 14})`,
+              `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13}, $${base + 14}, $${base + 15}, $${base + 16})`,
             );
             parameters.push(
               row.employeeId,
               row.name,
+              row.age,
               row.gender,
               row.entryDate,
               row.center,
@@ -103,6 +115,7 @@ export class ImportEmployeeHandler
               row.jobLevel,
               row.position,
               row.educationTag,
+              row.major,
               row.firstLine,
               row.elimination,
               province, // province：当前激活省区
@@ -113,12 +126,13 @@ export class ImportEmployeeHandler
 
           const sql = `
             INSERT INTO employee (
-              employee_id, name, gender, entry_date, center, selection_tag, job_level, position,
-              education_tag, first_line, elimination, province, created_at, updated_at
+              employee_id, name, age, gender, entry_date, center, selection_tag, job_level, position,
+              education_tag, major, first_line, elimination, province, created_at, updated_at
             )
             VALUES ${values.join(', ')}
             ON CONFLICT (employee_id) DO UPDATE SET
               name = EXCLUDED.name,
+              age = EXCLUDED.age,
               gender = EXCLUDED.gender,
               entry_date = EXCLUDED.entry_date,
               center = EXCLUDED.center,
@@ -126,6 +140,7 @@ export class ImportEmployeeHandler
               job_level = EXCLUDED.job_level,
               position = EXCLUDED.position,
               education_tag = EXCLUDED.education_tag,
+              major = EXCLUDED.major,
               first_line = EXCLUDED.first_line,
               province = EXCLUDED.province,
               updated_at = EXCLUDED.updated_at;

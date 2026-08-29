@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsInt } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateEmployeeDto {
   @ApiProperty({ description: '工号' })
@@ -9,6 +10,12 @@ export class CreateEmployeeDto {
   @ApiProperty()
   @IsString()
   name: string;
+
+  @ApiProperty({ description: '年龄', required: false })
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  age?: number;
 
   @ApiProperty()
   @IsString()
@@ -39,6 +46,11 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsString()
   educationTag?: string;
+
+  @ApiProperty({ description: '最高学历专业', required: false })
+  @IsOptional()
+  @IsString()
+  major?: string;
 
   @ApiProperty({ description: '一级条线', required: false })
   @IsOptional()

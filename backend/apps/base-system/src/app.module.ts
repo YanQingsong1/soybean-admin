@@ -31,6 +31,9 @@ import { getConfigPath } from '@lib/utils/env';
 
 import { ApiModule } from './api/api.module';
 import { ActiveStudentController } from './api/iam/rest/active-student.controller';
+import { DevelopmentProfileController } from './api/iam/rest/development-profile.controller';
+import { DevelopmentProfileNodeController } from './api/iam/rest/development-profile-node.controller';
+import { DevelopmentProfileCollectController } from './api/iam/rest/development-profile-collect.controller';
 import { AiChatController } from './api/iam/rest/ai-chat.controller';
 import { DashboardController } from './api/iam/rest/dashboard.controller';
 import { Dashboard1Controller } from './api/iam/rest/dashboard1.controller';
@@ -47,11 +50,27 @@ import { ResignedStudentController } from './api/iam/rest/resigned-student.contr
 import { ProgressBoardController } from './api/iam/rest/progress-board.controller';
 import { ProvinceController } from './api/iam/rest/province.controller';
 import { TalentWorkbenchController } from './api/iam/rest/talent-workbench.controller';
+import { QuestionController } from './api/iam/rest/question.controller';
+import { TestPaperController } from './api/iam/rest/test-paper.controller';
+import { ExamController } from './api/iam/rest/exam.controller';
+import { ExamDistributionController } from './api/iam/rest/exam-distribution.controller';
 import { ProvinceScopeInterceptor } from './province-scope.interceptor';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ImportActiveStudentHandler } from './lib/bounded-contexts/iam/active-student/commands/import-active-student.handler';
 import { PageActiveStudentsHandler } from './lib/bounded-contexts/iam/active-student/queries/page-active-students.handler';
+import { PageDevelopmentProfilesHandler } from './lib/bounded-contexts/iam/development-profile/queries/page-development-profiles.handler';
+import { CreateNodeHandler } from './lib/bounded-contexts/iam/development-profile-node/commands/node.handler';
+import { UpdateNodeHandler } from './lib/bounded-contexts/iam/development-profile-node/commands/node.handler';
+import { DeleteNodeHandler } from './lib/bounded-contexts/iam/development-profile-node/commands/node.handler';
+import { ListNodesByProfileHandler } from './lib/bounded-contexts/iam/development-profile-node/queries/list-nodes.handler';
+import { CreateQuestionHandler, DeleteQuestionHandler, UpdateQuestionHandler } from './lib/bounded-contexts/iam/question/commands/question.handler';
+import { PageQuestionsHandler } from './lib/bounded-contexts/iam/question/queries/question.handler';
+import { CreateTestPaperHandler, DeleteTestPaperHandler, UpdateTestPaperHandler } from './lib/bounded-contexts/iam/test-paper/commands/test-paper.handler';
+import { GetTestPaperDetailHandler, PageTestPapersHandler } from './lib/bounded-contexts/iam/test-paper/queries/test-paper.handler';
+import { CreateExamRecordHandler, SubmitExamHandler } from './lib/bounded-contexts/iam/exam/commands/exam.handler';
+import { CreateExamDistributionHandler, VerifyDistributeHandler } from './lib/bounded-contexts/iam/exam/commands/exam-distribution.handler';
+import { GetExamResultHandler, PageExamRecordsHandler, StartExamByTokenHandler } from './lib/bounded-contexts/iam/exam/queries/exam.handler';
 import { AgentService } from './lib/bounded-contexts/iam/ai-chat/agent/agent.service';
 import { SkillRegistry } from './lib/bounded-contexts/iam/ai-chat/agent/skill-registry';
 import { AiChatService } from './lib/bounded-contexts/iam/ai-chat/ai-chat.service';
@@ -221,6 +240,9 @@ class ThrottlerStorageAdapter implements ThrottlerStorage {
     ResignedStudentController,
     PromotionController,
     ActiveStudentController,
+    DevelopmentProfileController,
+    DevelopmentProfileNodeController,
+    DevelopmentProfileCollectController,
     DashboardController,
     EmployeeController,
     Dashboard1Controller,
@@ -234,6 +256,10 @@ class ThrottlerStorageAdapter implements ThrottlerStorage {
     LocalModelController,
     ExportHistoryController,
     DataExportController,
+    QuestionController,
+    TestPaperController,
+    ExamController,
+    ExamDistributionController,
   ],
   providers: [
     AppService,
@@ -254,6 +280,27 @@ class ThrottlerStorageAdapter implements ThrottlerStorage {
     PagePromotionsHandler,
     ImportPromotionHandler,
     PageActiveStudentsHandler,
+    PageDevelopmentProfilesHandler,
+    CreateNodeHandler,
+    UpdateNodeHandler,
+    DeleteNodeHandler,
+    ListNodesByProfileHandler,
+    PageQuestionsHandler,
+    CreateQuestionHandler,
+    UpdateQuestionHandler,
+    DeleteQuestionHandler,
+    PageTestPapersHandler,
+    GetTestPaperDetailHandler,
+    CreateTestPaperHandler,
+    UpdateTestPaperHandler,
+    DeleteTestPaperHandler,
+    CreateExamRecordHandler,
+    SubmitExamHandler,
+    CreateExamDistributionHandler,
+    VerifyDistributeHandler,
+    StartExamByTokenHandler,
+    GetExamResultHandler,
+    PageExamRecordsHandler,
     ImportActiveStudentHandler,
     DashboardService,
     PageEmployeesHandler,

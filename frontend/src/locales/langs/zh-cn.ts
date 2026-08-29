@@ -180,6 +180,7 @@ const local: App.I18n.Schema = {
     "student_resigned-student": '离职',
     "student_new-student-entry": '入职',
     student: '新锐生',
+    "student_development-profile": '新锐生档案',
     employee: '人才',
     "employee_dashboard": '看板',
     "employee_employee": '在职明细',
@@ -191,6 +192,10 @@ const local: App.I18n.Schema = {
     manage_province: '省区配置',
     'employee_progress-board': '进度看板',
     'employee_talent-review': '人才盘点',
+    assessment:'测试系统',
+    assessment_question:"题库管理",
+    "assessment_exam-records":"测试记录",
+    "assessment_test-paper":"试卷管理"
   },
   page: {
     login: {
