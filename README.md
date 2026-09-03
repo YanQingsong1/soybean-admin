@@ -17,7 +17,7 @@
 
 ## 在线预览
 
-- 预览地址：[https://soybean-nest.bytebytebrew.com](https://soybean-nest.bytebytebrew.com)
+- 注意，本项目基于soybean-admin开源前后端框架项目二次开发的人才工作台项目，一下介绍为官方介绍，不包含本人二次开发内容
 
 > **注意**：由于数据库(PostgreSQL)和缓存(Redis)部署在Vercel上，访问可能需要科学上网工具。如果遇到访问缓慢或者无法访问问题，建议使用本地部署方式进行体验。
 
